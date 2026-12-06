@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>
+window.__APPVER="1";
+(function(){
+  function ck(){
+    try{
+      fetch(location.pathname+'?_c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+        var m=t.match(/__APPVER="(\d+)"/);
+        if(m && m[1]!==window.__APPVER){ var u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) ck(); });
+  window.addEventListener('focus', ck);
+  setTimeout(ck, 2000);
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e2d9cb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نداء مشراف">
+<meta name="description" content="متابعة طلبات مشراف وتنبيه الاستلام">
+<link rel="apple-touch-icon" href="logo.png">
+<title>نداء مشراف | طلبات المقهى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1eb; --bar:#e2d9cb; --barline:#d3c9bb; --card:#fdfcf8; --cline:#e3d8cc;
+  --br:#5c3a24; --br2:#6b3b22; --soft:#efe5db; --ink:#2b1f19; --mut:#6a5a50;
+  --inline:#cbbfb3; --dis:#a69186; --ok:#3f7d55; --okbg:#e6f0e8; --red:#b5452f;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.7 -apple-system,system-ui,"SF Arabic","Noto Naskh Arabic","Segoe UI",sans-serif;min-height:100vh;overflow-x:clip}
+.hide{display:none!important}
+button{font:inherit;cursor:pointer}
+
+/* الشريط العلوي */
+.top{background:var(--bar);border-bottom:2px solid var(--barline);padding:calc(14px + env(safe-area-inset-top)) 22px 14px;display:flex;align-items:center;gap:20px}
+.top img{height:58px;width:auto;display:block}
+.top .sep{width:2px;height:42px;background:#cbbfb0;border-radius:2px}
+.top .tt{font-weight:700;font-size:19px;letter-spacing:.3px}
+.top .sp{flex:1}
+.top .dev{font-size:13px;color:var(--mut);background:#ffffff66;border-radius:99px;padding:4px 12px}
+
+.wrap{max-width:560px;margin:0 auto;padding:40px 18px 60px}
+.wide{max-width:980px}
+
+/* البطاقة */
+.card{background:var(--card);border:2px solid var(--cline);border-radius:30px;position:relative;padding:34px 28px 30px;box-shadow:0 14px 40px #5c3a2410;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--br)}
+.card.plain::before{display:none}
+.ico{width:96px;height:96px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:0 auto 14px}
+.ico svg{width:44px;height:44px;stroke:var(--br2);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:30px;line-height:1.35;text-align:center;margin:6px 0 8px;font-weight:700}
+.sub{color:var(--mut);text-align:center;font-size:17px;line-height:1.9;margin:0 0 22px}
+label{display:block;font-weight:700;font-size:18px;margin:6px 2px 10px}
+input{width:100%;font:inherit;font-size:20px;padding:16px 18px;border:2px solid var(--inline);border-radius:18px;background:#fff;color:var(--ink);outline:none;transition:border-color .2s}
+input:focus{border-color:var(--br2)}
+input.code{direction:ltr;text-align:left;font-family:-apple-system,system-ui,"Segoe UI",sans-serif;font-weight:700;letter-spacing:1px}
+input.code::placeholder,input.big::placeholder{color:#cfc5bb}
+input.big{direction:ltr;text-align:center;font-size:48px;font-weight:800;padding:10px;letter-spacing:4px;font-family:-apple-system,system-ui,sans-serif}
+.btn{width:100%;border:0;border-radius:18px;padding:16px;font-size:20px;font-weight:700;background:var(--br2);color:#fff;margin-top:16px;transition:background .25s,transform .1s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.985)}
+.btn:disabled{background:var(--dis);cursor:default}
+.btn.ok{background:var(--ok)}
+.btn.ghost{background:transparent;color:var(--br);border:2px solid var(--cline)}
+.btn.sm{width:auto;margin:0;padding:9px 16px;font-size:16px;border-radius:14px}
+.link{display:block;text-align:center;margin:24px auto 0;color:#5c4636;text-decoration:underline;text-underline-offset:6px;background:none;border:0;font-size:17px}
+.msg{margin-top:14px;padding:11px 14px;border-radius:14px;font-size:15px;background:#b5452f14;color:var(--red);text-align:center;animation:pop .25s}
+.msg.good{background:var(--okbg);color:var(--ok)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+.fade{animation:fadeup .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
+
+/* المحطة */
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 12px;font-weight:700;font-size:19px}
+.cnt{background:var(--soft);color:var(--br);border-radius:99px;padding:1px 12px;font-size:15px}
+.list{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:10px}
+.list li{background:var(--card);border:2px solid var(--cline);border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;animation:fadeup .35s}
+.list .n{font-size:34px;font-weight:800;color:var(--br);min-width:64px;text-align:center;font-family:-apple-system,system-ui,sans-serif;line-height:1}
+.list .tx{flex:1;font-size:16px;line-height:1.5}
+.list .tx small{display:block;font-size:13px;color:var(--mut)}
+.list .tx small.on{color:var(--ok)}
+.list.rd li{border-color:#b9d3c0;background:#f6fbf7}
+.list.rd .n{color:var(--ok)}
+.empty{color:var(--mut);text-align:center;padding:26px;border:2px dashed var(--cline);border-radius:20px;font-size:15px}
+.tools{display:flex;gap:10px;margin-top:14px}
+.tools .btn{margin:0;flex:1;font-size:16px;padding:12px}
+
+/* نافذة */
+.ov{position:fixed;inset:0;background:#2b1f1999;z-index:40;display:grid;place-items:center;padding:20px;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.ov .card{width:min(460px,100%);text-align:center;animation:fadeup .3s}
+.pcode{direction:ltr;font-size:54px;font-weight:800;letter-spacing:10px;color:var(--br);margin:6px 0;font-family:-apple-system,system-ui,sans-serif}
+.qrb{background:#fff;padding:16px;border-radius:22px;display:inline-block;border:2px solid var(--cline)}
+
+/* الأجهزة */
+.dev-li{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--cline);border-radius:18px;padding:12px 14px;margin-top:10px}
+.dev-li .i{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.dev-li .i svg{width:22px;height:22px;stroke:var(--br2);fill:none;stroke-width:2.2}
+.dev-li .t{flex:1;font-size:16px;line-height:1.4}.dev-li .t small{display:block;color:var(--mut);font-size:13px}
+.me-tag{background:var(--okbg);color:var(--ok);border-radius:99px;padding:1px 10px;font-size:12px;margin-inline-start:6px}
+
+/* الزبون */
+.ring{width:min(260px,68vw);aspect-ratio:1;border-radius:50%;border:12px solid var(--br2);margin:4px auto 16px;display:grid;place-items:center;position:relative;background:var(--card);box-shadow:0 14px 40px #5c3a2418}
+.ring small{position:absolute;top:19%;font-size:15px;color:var(--mut)}
+.ring .n{font-size:clamp(70px,22vw,104px);font-weight:800;color:var(--br);line-height:1;font-family:-apple-system,system-ui,sans-serif}
+.ring.pulse{animation:rp 2.4s ease-in-out infinite}
+@keyframes rp{50%{box-shadow:0 0 0 14px #6b3b2214,0 14px 40px #5c3a2418}}
+.cup{display:block;margin:0 auto;width:80px;height:80px}
+.steam path{stroke:var(--br2);stroke-width:4;fill:none;stroke-linecap:round;opacity:.75;animation:st 2.4s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
+@keyframes st{0%{transform:translateY(6px);opacity:0}50%{opacity:.85}100%{transform:translateY(-8px);opacity:0}}
+.state{font-size:26px;font-weight:700;text-align:center;margin:8px 0 4px}
+.keep{background:var(--br2);color:#fff;border-radius:22px;padding:16px 18px;margin-top:18px;text-align:center;line-height:1.8;font-size:16px}
+.keep b{display:block;font-size:19px;margin-bottom:2px}
+.armed{text-align:center;color:var(--ok);font-size:15px;margin-top:12px}
+#readyView{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--br2);color:#fff;animation:rflash 1.1s steps(1) infinite}
+@keyframes rflash{50%{background:#f4f1eb;color:#5c3a24}}
+#readyView .n{font-size:clamp(110px,36vw,170px);font-weight:800;line-height:1;font-family:-apple-system,system-ui,sans-serif}
+#readyView h2{font-size:clamp(34px,10vw,52px);margin:10px 0 4px}
+#readyView .btn{background:#fff;color:var(--br2);width:auto;min-width:230px;padding:16px 26px}
+#readyView .btn:nth-of-type(1){margin-top:24px}
+
+/* تابلت الزبون */
+#vDisplay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}
+#vDisplay .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+.dbig{font-size:clamp(28px,5vw,50px);font-weight:700}
+.dsub{font-size:clamp(18px,2.6vw,26px);color:var(--mut)}
+.drow{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,60px);flex-wrap:wrap}
+.dnumbox{background:var(--card);border:2px solid var(--cline);border-radius:34px;padding:22px 44px;position:relative;overflow:hidden}
+.dnumbox::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--br)}
+.dnum{font-size:clamp(90px,14vw,170px);font-weight:800;line-height:1.05;color:var(--br);font-family:-apple-system,system-ui,sans-serif}
+.dqr{background:#fff;padding:18px;border-radius:28px;border:2px solid var(--cline);box-shadow:0 14px 40px #5c3a2414}
+.dpill{background:var(--br2);color:#fff;border-radius:99px;padding:8px 28px 10px;font-size:clamp(20px,3vw,30px);font-weight:700}
+.pager{width:clamp(130px,16vw,200px)}
+.pager .leds{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.dstart{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:auto;padding:14px 28px}
+.mini{font-size:12px;color:#a89a8e;text-align:center;margin:20px 0 10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img src="logo.png" alt="مشراف – قهوة مختصة">
+  <div class="sep"></div>
+  <div class="tt">نداء الطلبات</div>
+  <div class="sp"></div>
+  <div class="dev hide" id="devName"></div>
+</header>
+
+<!-- ===== تفعيل المحطة ===== -->
+<main id="vActivate" class="wrap hide">
+  <form class="card fade" id="actForm" autocomplete="off">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M12 17.5h.01"/></svg></div>
+    <h1>تفعيل آيباد الطلبات</h1>
+    <p class="sub">أضف هذه الصفحة إلى الشاشة الرئيسية، ثم افتح أيقونة نداء مشراف وأدخل رمز المحل مرة واحدة.</p>
+    <label for="actCode">رمز تفعيل الكاشير</label>
+    <input id="actCode" class="code" inputmode="numeric" placeholder="0000 0000 0000" maxlength="14">
+    <button class="btn" id="actBtn" type="submit" disabled>تفعيل المحطة</button>
+    <div id="actMsg"></div>
+    <button type="button" class="link" id="toDevices">إدارة ربط الأجهزة</button>
+  </form>
+</main>
+
+<!-- ===== المحطة ===== -->
+<main id="vStation" class="wrap wide hide">
+  <div class="grid">
+    <div>
+      <form class="card fade" id="addForm" autocomplete="off">
+        <div class="ico" style="width:80px;height:80px"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
+        <h1 style="font-size:26px">طلب جديد</h1>
+        <label for="sNum" style="text-align:center">رقم الفاتورة</label>
+        <input id="sNum" class="big" inputmode="numeric" maxlength="5" placeholder="23">
+        <button class="btn" id="addBtn" type="submit" disabled>إضافة الطلب</button>
+        <div class="sub" style="font-size:14px;margin:12px 0 0">الباركود يطلع تلقائياً في شاشة الزبون.</div>
+        <div id="staffMsg"></div>
+      </form>
+      <div class="tools">
+        <button class="btn ghost" type="button" id="pairBtn">ربط تابلت الزبون</button>
+        <button class="btn ghost" type="button" id="devBtn">الأجهزة</button>
+      </div>
+    </div>
+    <div>
+      <div class="sec"><span>قيد التحضير</span><span class="cnt" id="cPrep">0</span></div>
+      <ul class="list" id="prepList"></ul>
+      <div class="sec"><span>جاهز – بانتظار الاستلام</span><span class="cnt" id="cReady">0</span></div>
+      <ul class="list rd" id="readyList"></ul>
+      <div class="empty" id="emptyTxt">ما فيه طلبات اليوم للحين.</div>
+    </div>
+  </div>
+</main>
+
+<!-- نافذة رمز الربط -->
+<div class="ov hide" id="pairOv">
+  <div class="card">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+    <h1 style="font-size:26px">رمز ربط شاشة الزبون</h1>
+    <p class="sub" style="margin-bottom:8px">افتح شاشة الزبون في التابلت واكتب هذا الرمز.</p>
+    <div class="pcode" id="pCode">------</div>
+    <div class="sub" id="pLeft" style="font-size:14px;margin:4px 0 0"></div>
+    <div class="qrb" style="margin-top:14px" id="pQr"></div>
+    <div class="sub" style="font-size:13px;margin:8px 0 0">أو افتح هذا الرابط في التابلت</div>
+    <button class="btn ghost" type="button" id="pairClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة باركود طلب -->
+<div class="ov hide" id="qrOv">
+  <div class="card">
+    <div class="sub" style="margin:0">طلب رقم</div>
+    <div class="pcode" id="qNum" style="letter-spacing:2px"></div>
+    <div class="qrb" id="qBox"></div>
+    <p class="sub" style="margin:14px 0 0">امسح الباركود بكاميرا جوالك، ونبلّغك أول ما يجهز طلبك</p>
+    <button class="btn" type="button" id="qClose">تم</button>
+  </div>
+</div>
+
+<!-- ===== إدارة الأجهزة ===== -->
+<main id="vDevices" class="wrap hide">
+  <form class="card fade" id="devGate" autocomplete="off">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+    <h1>إدارة ربط الأجهزة</h1>
+    <p class="sub">أدخل رمز المحل لعرض الأجهزة المربوطة وإلغاء أي جهاز.</p>
+    <label for="devCode">رمز المحل</label>
+    <input id="devCode" class="code" inputmode="numeric" placeholder="0000 0000 0000" maxlength="14">
+    <button class="btn" id="devGo" type="submit" disabled>عرض الأجهزة</button>
+    <div id="devMsg"></div>
+    <button type="button" class="link" id="devBack">رجوع</button>
+  </form>
+  <div class="card fade hide" id="devPanel">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+    <h1>الأجهزة المربوطة</h1>
+    <p class="sub" style="margin-bottom:6px">أي جهاز تلغيه يطلع من النظام فوراً، ويحتاج تفعيل من جديد.</p>
+    <div id="devList"></div>
+    <button type="button" class="link" id="devBack2">رجوع</button>
+  </div>
+</main>
+
+<!-- ===== ربط شاشة الزبون ===== -->
+<main id="vPair" class="wrap hide">
+  <form class="card fade" id="pairForm" autocomplete="off">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+    <h1>ربط شاشة الزبون</h1>
+    <p class="sub">من جهاز الكاشير افتح «ربط تابلت الزبون» وأصدر رمزًا لهذه الشاشة.</p>
+    <label for="pairIn">رمز ربط الشاشة</label>
+    <input id="pairIn" class="code" inputmode="numeric" maxlength="6" style="text-align:center;letter-spacing:8px;font-size:26px">
+    <button class="btn" id="pairGo" type="submit" disabled>ربط الشاشة</button>
+    <div id="pairMsg"></div>
+  </form>
+</main>
+
+<!-- ===== تابلت الزبون ===== -->
+<div id="vDisplay" class="hide">
+  <header class="top">
+    <img src="logo.png" alt="مشراف">
+    <div class="sep"></div>
+    <div class="tt">نداء الطلبات</div>
+  </header>
+  <div class="body">
+    <div id="dIdle" class="fade">
+      <div class="dbig">أهلاً بك في مشراف ☕</div>
+      <div class="dsub" style="margin-top:10px">بعد ما تطلب، يطلع لك هنا باركود تتابع فيه طلبك</div>
+    </div>
+    <div id="dOrder" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:22px">
+      <div class="dpill">📳 جهاز النداء صار في جوالك</div>
+      <div class="drow">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <svg class="pager" viewBox="0 0 240 240" aria-hidden="true">
+            <defs><radialGradient id="pg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8a5235"/><stop offset=".7" stop-color="#5c3a24"/><stop offset="1" stop-color="#3a2416"/></radialGradient>
+            <filter id="pgb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+            <circle cx="120" cy="120" r="108" fill="url(#pg)"/>
+            <g class="leds" fill="#ffb347" filter="url(#pgb)" id="ledsA"></g>
+            <g fill="#fff3d6" id="ledsB"></g>
+            <circle cx="120" cy="120" r="70" fill="#4a2e1c" stroke="#2e1b10" stroke-width="2"/>
+            <text x="120" y="128" text-anchor="middle" font-size="40" font-weight="700" fill="#f4ead8" font-family="system-ui,sans-serif">مشراف</text>
+          </svg>
+        </div>
+        <div class="dnumbox"><div class="dsub" style="margin-top:6px">طلب رقم</div><div class="dnum" id="dNum"></div></div>
+        <div class="dqr" id="dQr"></div>
+      </div>
+      <div class="dbig" style="font-size:clamp(22px,3.2vw,34px)">امسح الباركود بكاميرا جوالك، ويرن جوالك أول ما يجهز طلبك</div>
+      <div class="dsub" id="dMore"></div>
+    </div>
+  </div>
+  <button type="button" class="btn dstart" id="dStart">اضغط لتشغيل شاشة الزبون</button>
+</div>
+
+<!-- ===== الزبون ===== -->
+<main id="vCustomer" class="wrap hide">
+  <div id="noOrder" class="card fade hide" style="text-align:center">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 17.5h.01"/></svg></div>
+    <h1>تابع طلبك</h1>
+    <p class="sub" style="margin:0">امسح الباركود اللي يطلع لك عند الكاشير بعد ما تطلب، ونبلّغك أول ما يجهز طلبك ☕</p>
+  </div>
+  <div id="waitBox" class="hide fade">
+    <div class="ring pulse"><small>طلبك رقم</small><span class="n" id="myNum"></span></div>
+    <svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><g class="steam"><path d="M22 18c-3-4 3-6 0-10"/><path d="M32 18c-3-4 3-6 0-10"/><path d="M42 18c-3-4 3-6 0-10"/></g><path d="M12 24h40v16a14 14 0 0 1-14 14H26a14 14 0 0 1-14-14z" fill="#6b3b22"/><path d="M52 28h3a6 6 0 0 1 0 12h-4" stroke="#6b3b22" stroke-width="4" fill="none"/></svg>
+    <div class="state" id="stateTxt">جاري تجهيز طلبك ☕</div>
+    <div class="keep" id="keepBox"><b>🔔 اضغط «فعّل التنبيه» وارفع الصوت</b>بعدها تقدر تطلع من الصفحة أو تقفل الشاشة، ويرن جوالك أول ما يجهز طلبك. لا تقفل سفاري نهائياً، ولا تشغّل صوت ثاني.</div>
+    <button class="btn" id="armBtn" type="button">🔔 فعّل التنبيه</button>
+    <div class="armed hide" id="armedTxt">✓ التنبيه مفعّل، والشاشة بتظل شغالة.</div>
+  </div>
+</main>
+
+<div id="readyView" class="hide">
+  <div style="font-size:22px">طلبك رقم</div>
+  <div class="n" id="readyNum"></div>
+  <h2>جاهز ✅</h2>
+  <div style="font-size:18px">تفضّل استلمه من الكاونتر، بالعافية ☕</div>
+  <button type="button" class="btn hide" id="soundBtn">🔊 اضغط لتشغيل الصوت</button>
+  <button type="button" class="btn" id="gotBtn">🔕 كتم الصوت</button>
+</div>
+
+<div class="mini">نسخة 1</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+/* ============ الإعدادات ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCWJ3WVVaZxZBZY--IAXAYdC4bsox9l_5Q",
+  authDomain: "tahdir-kora.firebaseapp.com",
+  projectId: "tahdir-kora",
+  storageBucket: "tahdir-kora.firebasestorage.app",
+  messagingSenderId: "189931830455",
+  appId: "1:189931830455:web:36e331eee576e9bf21a132"
+};
+const SHOP_HASH = "c7dcc352bdda5dbd5414714241068424e7a13449b0bc5d43ba4ca7a877d623ac"; // بصمة رمز المحل (١٢ رقم)
+const COL = "mashraf_orders", DEV = "mashraf_devices", PAIR = "mashraf_pair";
+/* =================================== */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, setDoc, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle("hide", !on);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const say = (box, text, good) => { const d = document.createElement("div"); d.className = "msg" + (good ? " good" : ""); d.textContent = text; $(box).replaceChildren(d); setTimeout(() => d.remove(), 3500); };
+const digits = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "");
+const today = () => { const d = new Date(Date.now() + (3 - 4) * 3600000); return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`; };
+const baseUrl = location.href.split("#")[0].split("?")[0];
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function fmtCode(inp) { inp.addEventListener("input", () => { const d = digits(inp.value).slice(0, 12); inp.value = d.replace(/(\d{4})(?=\d)/g, "$1 "); }); }
+function qr(el, text, size) { el.replaceChildren(); try { new QRCode(el, { text, width: size, height: size, colorDark: "#2b1f19", colorLight: "#ffffff" }); } catch (e) { el.textContent = text; } }
+async function keepAwake() { try { if ("wakeLock" in navigator && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch (e) {} }
+function devKind() { const u = navigator.userAgent; return /iPad|Macintosh/.test(u) && "ontouchend" in document ? "آيباد" : /iPhone/.test(u) ? "آيفون" : /Android/.test(u) ? "أندرويد" : "جهاز"; }
+
+// ===== الصوت (ملفات mp3 تشتغل حتى والجوال صامت) =====
+const bg = new Audio("keep.mp3"); bg.loop = true; bg.preload = "auto"; bg.setAttribute("playsinline", "");
+let ctx = null, ringT = null, ringing = false, muted = false, useWA = false, bgOn = false;
+function unlockAudio() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {} }
+function waChime() { try { if (!ctx || muted) return; ctx.resume(); const sr = ctx.sampleRate, len = 1.9 * sr | 0, b = ctx.createBuffer(1, len, sr), f = b.getChannelData(0);
+  for (const [t0, fr] of [[0, 1047], [.13, 1319], [.26, 1568], [.39, 2093], [.75, 1568], [.88, 2093], [1.01, 2637]]) { const st = t0 * sr | 0; for (let k = 0; st + k < len; k++) { const t = k / sr, e = Math.exp(-t * 3.2) * Math.min(1, k / 60); if (e < 1e-3) break; f[st + k] += .3 * e * Math.sin(2 * Math.PI * fr * t); } }
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {} }
+function vib() { try { navigator.vibrate && navigator.vibrate([600, 150, 600, 150, 1000]); } catch (e) {} }
+function el(src, loop) { if (!bg.src.endsWith(src)) bg.src = src; bg.loop = loop; try { bg.currentTime = 0; } catch (e) {} return bg.play(); }
+function chime() { bgOn = true; bg.onended = () => { if (!ringing) el("keep.mp3", true).catch(() => {}); }; el("alarm.mp3", false).catch(() => { useWA = true; waChime(); }); vib(); }
+function ringStart() { ringing = true; if (muted || ringT) return; vib();
+  if (useWA) { waChime(); ringT = setInterval(() => { waChime(); vib(); }, 2300); return; }
+  bg.onended = null; el("alarm.mp3", true).catch(() => { useWA = true; waChime(); ringT = setInterval(() => { waChime(); vib(); }, 2300); }); }
+function ringStop() { ringing = false; clearInterval(ringT); ringT = null; if (bgOn) el("keep.mp3", true).catch(() => {}); }
+function bgStop() { try { bg.pause(); } catch (e) {} bgOn = false; }
+function media(title) { try { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "مشراف – قهوة مختصة", artwork: [{ src: baseUrl.replace(/[^/]*$/, "") + "logo.png", sizes: "512x512", type: "image/png" }] }); } catch (e) {} }
+function notify(num) { try { if ("Notification" in window && Notification.permission === "granted") new Notification("✅ طلبك جاهز – مشراف", { body: `طلب رقم ${num} – تفضّل استلمه من الكاونتر`, tag: "m-" + num, renotify: true }); } catch (e) {} }
+
+// ===== التوجيه =====
+const db = getFirestore(initializeApp(firebaseConfig));
+const oParam = digits(new URLSearchParams(location.search).get("o") || "");
+const h = location.hash;
+window.addEventListener("hashchange", () => location.reload());
+if (oParam || h === "#track") customer();
+else if (h === "#display") displayGate();
+else if (h === "#devices") devices();
+else stationGate();
+
+// جهاز مربوط؟ يراقب وجوده، ولو انلغى من إدارة الأجهزة يطلع
+function watchDevice(key, onGone) {
+  const id = store.get(key); if (!id) return false;
+  onSnapshot(doc(db, DEV, id), s => { if (!s.exists()) { store.del(key); onGone(); } });
+  return id;
+}
+
+// ===== بوابة المحطة =====
+function stationGate() {
+  const id = store.get("mf_station");
+  if (id) { watchDevice("mf_station", () => location.reload()); return station(id); }
+  show("vActivate", true); fmtCode($("actCode"));
+  $("actCode").addEventListener("input", () => { $("actBtn").disabled = digits($("actCode").value).length !== 12; });
+  $("toDevices").onclick = () => { location.hash = "#devices"; };
+  $("actForm").addEventListener("submit", async e => {
+    e.preventDefault(); $("actBtn").disabled = true;
+    if (await sha(digits($("actCode").value)) !== SHOP_HASH) { say("actMsg", "رمز التفعيل غير صحيح."); $("actBtn").disabled = false; return; }
+    const nid = rid();
+    try { await setDoc(doc(db, DEV, nid), { type: "station", name: "محطة الكاشير · " + devKind(), at: Timestamp.now() }); store.set("mf_station", nid); location.reload(); }
+    catch (e) { say("actMsg", "تعذر الاتصال، جرّب مرة ثانية."); $("actBtn").disabled = false; }
+  });
+}
+
+// ===== المحطة =====
+function station(myId) {
+  show("vStation", true);
+  getDoc(doc(db, DEV, myId)).then(s => { if (s.exists()) { $("devName").textContent = s.data().name; show("devName", true); } });
+  const day = today(); let orders = [], lastNum = null;
+  setInterval(() => { if (today() !== day) location.reload(); }, 60000);
+  keepAwake(); document.addEventListener("visibilitychange", () => { if (!document.hidden) keepAwake(); });
+  $("sNum").addEventListener("input", () => { $("sNum").value = digits($("sNum").value).slice(0, 5); $("addBtn").disabled = !$("sNum").value; });
+  onSnapshot(query(collection(db, COL), where("day", "==", day)), s => {
+    orders = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+    render();
+  }, () => say("staffMsg", "تعذر الاتصال بقاعدة البيانات."));
+  async function setStatus(num, status) {
+    num = String(parseInt(digits(num), 10)); if (!num || num === "NaN") return;
+    const id = day + "_" + num, ex = orders.find(o => o.id === id), now = Timestamp.now(), fresh = status === "prep" && (!ex || ex.status !== "prep");
+    try {
+      await setDoc(doc(db, COL, id), { day, num, status, at: fresh ? now : (ex?.at || now), ...(fresh ? { watch: false } : {}), ...(status === "ready" ? { readyAt: now } : {}) }, { merge: true });
+      if (status !== "done") say("staffMsg", status === "ready" ? `طلب ${num} جاهز 🔔 وصل التنبيه للزبون` : `انضاف طلب ${num} ✓`, true);
+    } catch (e) { say("staffMsg", "ما انحفظ، جرّب مرة ثانية."); }
+  }
+  $("addForm").addEventListener("submit", e => { e.preventDefault(); const n = $("sNum").value; if (!n) return; lastNum = n; setStatus(n, "prep"); $("sNum").value = ""; $("addBtn").disabled = true; $("sNum").focus(); });
+  function showQr(num) { $("qNum").textContent = num; qr($("qBox"), baseUrl + "?o=" + num, 240); show("qrOv", true); }
+  $("qClose").onclick = () => show("qrOv", false);
+  function item(o, label, next) {
+    const li = document.createElement("li");
+    const n = document.createElement("div"); n.className = "n"; n.textContent = o.num;
+    const tx = document.createElement("div"); tx.className = "tx"; tx.textContent = o.status === "prep" ? "ينتظر طلبه" : "جاهز – جواله يرن 🔔";
+    const sm = document.createElement("small"); sm.className = o.watch ? "on" : ""; sm.textContent = o.watch ? "📱 الزبون مفعّل التنبيه" : "لسه ما مسح الباركود"; tx.append(sm);
+    li.append(n, tx);
+    if (next === "ready") { const q = document.createElement("button"); q.type = "button"; q.className = "btn ghost sm"; q.textContent = "باركود"; q.onclick = () => showQr(o.num); li.append(q); }
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn sm " + (next === "ready" ? "" : "ok"); b.textContent = label; b.onclick = () => { b.disabled = true; setStatus(o.num, next); }; li.append(b);
+    return li;
+  }
+  function render() {
+    const prep = orders.filter(o => o.status === "prep"), rd = orders.filter(o => o.status === "ready");
+    $("prepList").replaceChildren(...prep.map(o => item(o, "🔔 جاهز", "ready")));
+    $("readyList").replaceChildren(...rd.map(o => item(o, "✓ تم التسليم", "done")));
+    $("cPrep").textContent = prep.length; $("cReady").textContent = rd.length;
+    show("emptyTxt", prep.length + rd.length === 0);
+  }
+  // رمز ربط تابلت الزبون
+  let pTimer = null, pCodeNow = null;
+  $("pairBtn").onclick = async () => {
+    const code = String(Math.floor(100000 + Math.random() * 900000)), exp = Date.now() + 10 * 60000;
+    try { await setDoc(doc(db, PAIR, code), { exp, by: myId }); } catch (e) { return say("staffMsg", "تعذر إصدار الرمز."); }
+    pCodeNow = code; $("pCode").textContent = code; qr($("pQr"), baseUrl + "?p=" + code + "#display", 150); show("pairOv", true);
+    clearInterval(pTimer); const tick = () => { const s = Math.max(0, Math.round((exp - Date.now()) / 1000)); $("pLeft").textContent = s ? `ينتهي خلال ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "انتهى الرمز"; if (!s) clearInterval(pTimer); }; tick(); pTimer = setInterval(tick, 1000);
+    const un = onSnapshot(doc(db, PAIR, code), s => { if (!s.exists() && pCodeNow === code) { un(); clearInterval(pTimer); show("pairOv", false); say("staffMsg", "انربطت شاشة الزبون ✓", true); } });
+  };
+  $("pairClose").onclick = () => { show("pairOv", false); clearInterval(pTimer); if (pCodeNow) deleteDoc(doc(db, PAIR, pCodeNow)).catch(() => {}); pCodeNow = null; };
+  $("devBtn").onclick = () => { location.hash = "#devices"; };
+}
+
+// ===== إدارة الأجهزة =====
+function devices() {
+  show("vDevices", true); fmtCode($("devCode"));
+  $("devCode").addEventListener("input", () => { $("devGo").disabled = digits($("devCode").value).length !== 12; });
+  $("devBack").onclick = $("devBack2").onclick = () => { location.hash = ""; };
+  $("devGate").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (await sha(digits($("devCode").value)) !== SHOP_HASH) return say("devMsg", "رمز المحل غير صحيح.");
+    show("devGate", false); show("devPanel", true);
+    const me = [store.get("mf_station"), store.get("mf_display")];
+    onSnapshot(collection(db, DEV), s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+      if (!list.length) { $("devList").innerHTML = '<div class="empty">ما فيه أجهزة مربوطة.</div>'; return; }
+      $("devList").replaceChildren(...list.map(d => {
+        const li = document.createElement("div"); li.className = "dev-li";
+        const ic = d.type === "display" ? '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' : '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M12 17.5h.01"/>';
+        const dt = d.at?.toDate ? d.at.toDate().toLocaleDateString("ar-SA-u-ca-gregory", { day: "numeric", month: "long" }) : "";
+        li.innerHTML = `<div class="i"><svg viewBox="0 0 24 24">${ic}</svg></div><div class="t"></div>`;
+        const t = li.querySelector(".t"); t.textContent = d.name || (d.type === "display" ? "شاشة الزبون" : "محطة الكاشير");
+        if (me.includes(d.id)) { const m = document.createElement("span"); m.className = "me-tag"; m.textContent = "هذا الجهاز"; t.append(m); }
+        const sm = document.createElement("small"); sm.textContent = "مربوط من " + dt; t.append(sm);
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost sm"; b.textContent = "إلغاء الربط";
+        let sure = false; b.onclick = () => { if (!sure) { sure = true; b.textContent = "متأكد؟"; b.style.color = "#b5452f"; setTimeout(() => { sure = false; b.textContent = "إلغاء الربط"; b.style.color = ""; }, 3000); return; } deleteDoc(doc(db, DEV, d.id)).catch(() => {}); };
+        li.append(b); return li;
+      }));
+    });
+  });
+}
+
+// ===== بوابة شاشة الزبون =====
+function displayGate() {
+  const id = store.get("mf_display");
+  if (id) { watchDevice("mf_display", () => location.reload()); return display(); }
+  show("vPair", true);
+  const pre = digits(new URLSearchParams(location.search).get("p") || "");
+  $("pairIn").addEventListener("input", () => { $("pairIn").value = digits($("pairIn").value).slice(0, 6); $("pairGo").disabled = $("pairIn").value.length !== 6; });
+  if (pre) { $("pairIn").value = pre.slice(0, 6); $("pairGo").disabled = $("pairIn").value.length !== 6; }
+  $("pairForm").addEventListener("submit", async e => {
+    e.preventDefault(); const code = $("pairIn").value; $("pairGo").disabled = true;
+    try {
+      const s = await getDoc(doc(db, PAIR, code));
+      if (!s.exists() || s.data().exp < Date.now()) { say("pairMsg", "الرمز غير صحيح أو منتهي. أصدر رمز جديد من الكاشير."); $("pairGo").disabled = false; return; }
+      const nid = rid();
+      await setDoc(doc(db, DEV, nid), { type: "display", name: "شاشة الزبون · " + devKind(), at: Timestamp.now() });
+      await deleteDoc(doc(db, PAIR, code)).catch(() => {});
+      store.set("mf_display", nid); location.replace(baseUrl + "#display"); location.reload();
+    } catch (e) { say("pairMsg", "تعذر الاتصال، جرّب مرة ثانية."); $("pairGo").disabled = false; }
+  });
+}
+
+// ===== تابلت الزبون =====
+function display() {
+  document.querySelector("body > header.top").classList.add("hide"); show("vDisplay", true); document.querySelector(".mini").classList.add("hide");
+  // أضواء جهاز النداء
+  let a = "", b = ""; for (let i = 0; i < 12; i++) { const r = i / 12 * Math.PI * 2, x = (120 + 92 * Math.cos(r)).toFixed(1), y = (120 + 92 * Math.sin(r)).toFixed(1); a += `<circle cx="${x}" cy="${y}" r="7"/>`; b += `<circle cx="${x}" cy="${y}" r="3.5"/>`; }
+  $("ledsA").innerHTML = a; $("ledsB").innerHTML = b;
+  const day = today(), skipped = new Set(); let cur = null, curAt = 0, list = [];
+  setInterval(() => { if (today() !== day) location.reload(); }, 60000);
+  $("dStart").addEventListener("click", async () => { await keepAwake(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} show("dStart", false); });
+  function pick() {
+    const waiting = list.filter(o => o.status === "prep" && !o.watch && !skipped.has(o.id));
+    const next = waiting[0] || null;
+    $("dMore").textContent = waiting.length > 1 ? `وبعده ${waiting.length - 1} طلب` : "";
+    if (next && cur && next.id === cur.id) return;
+    cur = next; curAt = Date.now();
+    show("dIdle", !cur); $("dOrder").classList.toggle("hide", !cur);
+    if (!cur) return;
+    $("dOrder").classList.remove("fade"); void $("dOrder").offsetWidth; $("dOrder").classList.add("fade");
+    $("dNum").textContent = cur.num;
+    qr($("dQr"), baseUrl + "?o=" + cur.num, Math.min(340, Math.round(Math.min(innerWidth, innerHeight) * .36)));
+  }
+  setInterval(() => { if (cur && Date.now() - curAt > 120000) { skipped.add(cur.id); cur = null; pick(); } }, 5000);
+  onSnapshot(query(collection(db, COL), where("day", "==", day)), s => {
+    list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+    if (cur) { const c = list.find(o => o.id === cur.id); if (!c || c.watch || c.status !== "prep") cur = null; }
+    pick();
+  });
+}
+
+// ===== الزبون =====
+function customer() {
+  document.querySelector(".top .sp")?.remove();
+  show("vCustomer", true);
+  let my = null; try { my = JSON.parse(store.get("mf_my") || "null"); } catch (e) {}
+  if (oParam) my = { day: today(), num: String(parseInt(oParam, 10)) };
+  if (my && my.day !== today()) my = null;
+  if (!my) { show("noOrder", true); return; }
+  store.set("mf_my", JSON.stringify(my));
+  show("waitBox", true); $("myNum").textContent = my.num; document.title = `طلب ${my.num} | نداء مشراف`;
+  const ref = doc(db, COL, my.day + "_" + my.num);
+  let isReady = false;
+  function ready() { $("readyNum").textContent = my.num; show("readyView", true); if (isReady) return; isReady = true; notify(my.num); media(`✅ طلبك رقم ${my.num} جاهز`); if (ctx || bgOn) ringStart(); else show("soundBtn", true); }
+  function stopReady() { show("readyView", false); show("soundBtn", false); if (isReady) ringStop(); isReady = false; }
+  onSnapshot(ref, s => {
+    const d = s.exists() ? s.data() : null;
+    if (!d) { stopReady(); $("stateTxt").textContent = "بانتظار تسجيل طلبك عند الكاشير…"; return; }
+    if (d.status === "ready") ready();
+    else if (d.status === "done") { stopReady(); bgStop(); $("stateTxt").textContent = "تم استلام طلبك، بالعافية ☕"; show("keepBox", false); show("armBtn", false); show("armedTxt", false); }
+    else { stopReady(); $("stateTxt").textContent = "جاري تجهيز طلبك ☕"; }
+  });
+  $("armBtn").onclick = async () => {
+    unlockAudio(); chime(); try { "Notification" in window && Notification.permission === "default" && Notification.requestPermission(); } catch (e) {}
+    updateDoc(ref, { watch: true }).catch(() => {}); await keepAwake(); media(`طلبك رقم ${my.num} قيد التحضير ⏳`);
+    show("armBtn", false); show("armedTxt", true); show("keepBox", false);
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { keepAwake(); try { ctx && ctx.resume(); } catch (e) {} } });
+  $("gotBtn").onclick = () => { muted = true; ringStop(); show("gotBtn", false); };
+  $("soundBtn").onclick = () => { show("soundBtn", false); muted = false; unlockAudio(); ringStart(); };
+}
+</script>
+</body>
+</html>
